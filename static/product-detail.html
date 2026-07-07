@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product - Clothify</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .product-image { transition: transform 0.3s ease; }
+        .product-image:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <custom-navbar></custom-navbar>
+
+    <!-- Loading State -->
+    <div id="loading" class="flex items-center justify-center min-h-screen">
+        <div class="text-center">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-black"></div>
+            <p class="mt-4 text-gray-600">Loading product...</p>
+        </div>
+    </div>
+
+    <!-- Product Detail -->
+    <main id="product-container" class="hidden max-w-7xl mx-auto px-4 py-8">
+        <!-- Breadcrumb -->
+        <nav class="mb-6 text-sm">
+            <a href="/index.html" class="text-gray-600 hover:text-black">Home</a>
+            <span class="mx-2 text-gray-400">/</span>
+            <a href="/products.html" class="text-gray-600 hover:text-black">Products</a>
+            <span class="mx-2 text-gray-400">/</span>
+            <span id="breadcrumb-category" class="text-gray-600"></span>
+            <span class="mx-2 text-gray-400">/</span>
+            <span id="breadcrumb-product" class="text-black font-medium"></span>
+        </nav>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <!-- Product Image -->
+            <div class="bg-white rounded-lg shadow-sm p-8">
+                <img id="product-image" 
+                     src="" 
+                     alt="" 
+                     class="w-full h-auto max-h-[600px] object-contain product-image"
+                     onerror="this.src='https://via.placeholder.com/600x800?text=No+Image'">
+            </div>
+
+            <!-- Product Info -->
+            <div class="flex flex-col">
+                <!-- Category Badge -->
+                <div class="mb-4">
+                    <span id="product-category" class="inline-block px-4 py-1 bg-gray-100 text-gray-700 rounded-full text-sm font-medium">
+                    </span>
+                </div>
+
+                <!-- Product Title -->
+                <h1 id="product-name" class="text-4xl font-bold mb-4" style="font-family: 'Playfair Display', serif;">
+                </h1>
+
+                <!-- Price -->
+                <div class="mb-6">
+                    <div class="flex items-baseline gap-4">
+                        <span id="product-price" class="text-4xl font-bold">
+                        </span>
+                        <span id="product-discount" class="hidden text-xl text-gray-400 line-through">
+                        </span>
+                        <span id="discount-badge" class="hidden px-3 py-1 bg-red-100 text-red-600 rounded-full text-sm font-semibold">
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Stock Status -->
+                <div id="stock-status" class="mb-6">
+                    <div class="flex items-center gap-2">
+                        <i data-feather="check-circle" style="color: #10b981;"></i>
+                        <span class="text-green-600 font-medium">In Stock</span>
+                        <span id="stock-count" class="text-gray-500 text-sm"></span>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-semibold mb-3">Product Description</h2>
+                    <p id="product-description" class="text-gray-700 leading-relaxed">
+                    </p>
+                </div>
+
+                <!-- Quantity Selector -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium mb-2">Quantity</label>
+                    <div class="flex items-center gap-4">
+                        <button onclick="decreaseQuantity()" class="w-12 h-12 border border-gray-300 rounded-lg hover:bg-gray-100 transition flex items-center justify-center">
+                            <i data-feather="minus"></i>
+                        </button>
+                        <input type="number" id="quantity" value="1" min="1" class="w-20 text-center text-xl font-semibold border border-gray-300 rounded-lg py-2" readonly>
+                        <button onclick="increaseQuantity()" class="w-12 h-12 border border-gray-300 rounded-lg hover:bg-gray-100 transition flex items-center justify-center">
+                            <i data-feather="plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add to Cart Button -->
+                <button onclick="addToCart()" class="w-full bg-black text-white py-4 rounded-lg hover:bg-gray-800 transition font-semibold text-lg mb-4 flex items-center justify-center gap-2">
+                    <i data-feather="shopping-cart"></i>
+                    <span>Add to Cart</span>
+                </button>
+
+                <!-- Buy Now Button -->
+                <button onclick="buyNow()" class="w-full border-2 border-black text-black py-4 rounded-lg hover:bg-gray-50 transition font-semibold text-lg">
+                    Buy Now
+                </button>
+
+                <!-- Additional Info -->
+                <div class="mt-8 pt-8 border-t space-y-4">
+                    <div class="flex items-center gap-3 text-gray-700">
+                        <i data-feather="truck"></i>
+                        <span>Free shipping on orders over $50</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-gray-700">
+                        <i data-feather="rotate-ccw"></i>
+                        <span>30-day return policy</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-gray-700">
+                        <i data-feather="shield"></i>
+                        <span>Secure payment</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="components/navbar.js"></script>
+    <script>
+        feather.replace();
+
+        let currentProduct = null;
+
+        async function loadProduct() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const productId = urlParams.get('id');
+
+                if (!productId) {
+                    alert('Product not found');
+                    window.location.href = '/products.html';
+                    return;
+                }
+
+                const response = await fetch(`/api/product/${productId}`);
+                
+                if (!response.ok) {
+                    throw new Error('Product not found');
+                }
+
+                currentProduct = await response.json();
+
+                // Hide loading, show product
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('product-container').classList.remove('hidden');
+
+                // Update page content
+                document.title = `${currentProduct.name} - Clothify`;
+                document.getElementById('breadcrumb-category').textContent = currentProduct.category;
+                document.getElementById('breadcrumb-product').textContent = currentProduct.name;
+                document.getElementById('product-name').textContent = currentProduct.name;
+                document.getElementById('product-category').textContent = currentProduct.category;
+                document.getElementById('product-description').textContent = currentProduct.description || 'High-quality product crafted with premium materials.';
+                
+                // Price
+                const price = parseFloat(currentProduct.price);
+                document.getElementById('product-price').textContent = `$${price.toFixed(2)}`;
+                
+                // Discount
+                if (currentProduct.discount_percent > 0) {
+                    const originalPrice = price / (1 - currentProduct.discount_percent / 100);
+                    document.getElementById('product-discount').textContent = `$${originalPrice.toFixed(2)}`;
+                    document.getElementById('product-discount').classList.remove('hidden');
+                    document.getElementById('discount-badge').textContent = `${currentProduct.discount_percent}% OFF`;
+                    document.getElementById('discount-badge').classList.remove('hidden');
+                }
+
+                // Image
+                document.getElementById('product-image').src = currentProduct.image
+                    ? `/uploads/${currentProduct.image}`
+                    : `https://via.placeholder.com/600x800?text=${encodeURIComponent(currentProduct.name)}`;
+                document.getElementById('product-image').alt = currentProduct.name;
+
+                // Stock
+                if (currentProduct.stock > 0) {
+                    document.getElementById('stock-count').textContent = `(${currentProduct.stock} available)`;
+                } else {
+                    document.getElementById('stock-status').innerHTML = `
+                        <div class="flex items-center gap-2">
+                            <i data-feather="x-circle" style="color: #ef4444;"></i>
+                            <span class="text-red-600 font-medium">Out of Stock</span>
+                        </div>
+                    `;
+                }
+
+                feather.replace();
+
+            } catch (error) {
+                console.error('Error loading product:', error);
+                alert('Product not found');
+                window.location.href = '/products.html';
+            }
+        }
+
+        function increaseQuantity() {
+            const input = document.getElementById('quantity');
+            const max = currentProduct.stock;
+            if (parseInt(input.value) < max) {
+                input.value = parseInt(input.value) + 1;
+            }
+        }
+
+        function decreaseQuantity() {
+            const input = document.getElementById('quantity');
+            if (parseInt(input.value) > 1) {
+                input.value = parseInt(input.value) - 1;
+            }
+        }
+
+        async function addToCart() {
+            if (currentProduct.stock === 0) {
+                alert('This product is out of stock');
+                return;
+            }
+
+            const quantity = parseInt(document.getElementById('quantity').value);
+
+            try {
+                const response = await fetch('/api/cart/add', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        product_id: currentProduct.id,
+                        quantity: quantity
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert(`✓ ${currentProduct.name} added to cart!`);
+                    if (window.updateNavbarCartCount) {
+                        window.updateNavbarCartCount();
+                    }
+                } else {
+                    if (response.status === 401) {
+                        alert('Please login to add items to cart');
+                        window.location.href = '/login.html';
+                        return false;
+                    }
+                    alert(data.message || 'Failed to add to cart');
+                    return false;
+                }
+                return true;
+            } catch (error) {
+                console.error('Error adding to cart:', error);
+                alert('Please login to add items to cart');
+                window.location.href = '/login.html';
+                return false;
+            }
+        }
+
+        async function buyNow() {
+            const added = await addToCart();
+            if (added) {
+                window.location.href = '/cart.html';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', loadProduct);
+    </script>
+</body>
+</html>

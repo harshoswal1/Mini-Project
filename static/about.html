@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Clothify</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body class="font-poppins bg-white text-gray-800">
+    <custom-navbar></custom-navbar>
+    <main>
+        <section class="bg-gray-50 py-20 px-4">
+            <div class="max-w-5xl mx-auto">
+                <h1 class="text-4xl md:text-5xl font-playfair mb-6">About Clothify</h1>
+                <p class="text-lg text-gray-600 max-w-3xl">Clothify is a modern fashion store built around refined everyday pieces, reliable shopping, and simple service. We curate clothing for men, women, and kids with a focus on comfort, quality, and clean design.</p>
+            </div>
+        </section>
+        <section class="py-16 px-4 max-w-5xl mx-auto grid md:grid-cols-3 gap-8">
+            <div><h2 class="text-xl font-semibold mb-3">Quality</h2><p class="text-gray-600">Products are selected for durable materials, easy styling, and dependable fit.</p></div>
+            <div><h2 class="text-xl font-semibold mb-3">Service</h2><p class="text-gray-600">From cart to checkout, Clothify keeps the buying experience clear and quick.</p></div>
+            <div><h2 class="text-xl font-semibold mb-3">Value</h2><p class="text-gray-600">Seasonal offers and essential styles help customers shop confidently.</p></div>
+        </section>
+        <section id="careers" class="py-16 px-4 bg-gray-50">
+            <div class="max-w-5xl mx-auto">
+                <h2 class="text-3xl font-playfair mb-4">Careers</h2>
+                <p class="text-gray-600">We are not hiring through the website right now. For future opportunities, contact us with your profile and area of interest.</p>
+                <a href="/contact.html" class="inline-block mt-6 bg-black text-white px-6 py-3 rounded-sm">Contact Us</a>
+            </div>
+        </section>
+    </main>
+    <custom-footer></custom-footer>
+    <script src="components/navbar.js"></script>
+    <script src="components/footer.js"></script>
+    <script>feather.replace();</script>
+</body>
+</html>

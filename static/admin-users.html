@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users Management | Clothify</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body class="font-poppins bg-gray-100">
+    <admin-navbar></admin-navbar>
+
+    <main class="min-h-screen py-8 px-4 md:px-8 max-w-7xl mx-auto">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                <div>
+                    <h1 class="text-3xl font-playfair">Users Management</h1>
+                    <p class="text-gray-600">Review customer and admin accounts</p>
+                </div>
+                <input id="search-users" type="search" placeholder="Search users..." class="w-full md:w-80 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full bg-white">
+                    <thead>
+                        <tr class="border-b bg-gray-50">
+                            <th class="py-3 px-4 text-left">User</th>
+                            <th class="py-3 px-4 text-left">Email</th>
+                            <th class="py-3 px-4 text-left">Role</th>
+                            <th class="py-3 px-4 text-left">Joined</th>
+                            <th class="py-3 px-4 text-left">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body"></tbody>
+                </table>
+            </div>
+
+            <div id="loading" class="text-center py-12">
+                <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-black"></div>
+                <p class="mt-4 text-gray-600">Loading users...</p>
+            </div>
+
+            <div id="empty-state" class="text-center py-12 hidden">
+                <p class="text-gray-600">No users found</p>
+            </div>
+        </div>
+    </main>
+
+    <custom-footer></custom-footer>
+    <script src="components/admin-navbar.js"></script>
+    <script src="components/footer.js"></script>
+    <script>
+        feather.replace();
+        let allUsers = [];
+
+        async function loadUsers() {
+            try {
+                document.getElementById('loading').classList.remove('hidden');
+                const response = await fetch('/api/admin/users');
+                if (!response.ok) {
+                    if (response.status === 403) window.location.href = '/login.html';
+                    throw new Error('Failed to load users');
+                }
+                allUsers = await response.json();
+                document.getElementById('loading').classList.add('hidden');
+                displayUsers(allUsers);
+            } catch (error) {
+                console.error('Error loading users:', error);
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('empty-state').classList.remove('hidden');
+            }
+        }
+
+        function displayUsers(users) {
+            const tbody = document.getElementById('users-table-body');
+            tbody.innerHTML = '';
+            document.getElementById('empty-state').classList.toggle('hidden', users.length > 0);
+
+            users.forEach(user => {
+                const name = `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Unnamed User';
+                const joined = new Date(user.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4 font-medium">${name}</td>
+                    <td class="py-3 px-4">${user.email}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-1 text-xs rounded-full ${user.role === 'admin' ? 'bg-black text-white' : 'bg-gray-100 text-gray-700'}">${user.role}</span></td>
+                    <td class="py-3 px-4">${joined}</td>
+                    <td class="py-3 px-4">
+                        <button onclick="deleteUser(${user.id}, '${user.email.replace(/'/g, '\\\\\'')}')" class="text-red-600 hover:text-red-800">
+                            <i data-feather="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            feather.replace();
+        }
+
+        async function deleteUser(userId, email) {
+            if (!confirm(`Delete ${email}? This cannot be undone.`)) return;
+            try {
+                const response = await fetch(`/api/admin/users/${userId}`, { method: 'DELETE' });
+                const data = await response.json();
+                if (data.success) {
+                    loadUsers();
+                } else {
+                    alert(data.message || 'Unable to delete user');
+                }
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                alert('Unable to delete user');
+            }
+        }
+
+        document.getElementById('search-users').addEventListener('input', (event) => {
+            const term = event.target.value.toLowerCase();
+            displayUsers(allUsers.filter(user => {
+                const name = `${user.first_name || ''} ${user.last_name || ''}`.toLowerCase();
+                return name.includes(term) || user.email.toLowerCase().includes(term) || user.role.toLowerCase().includes(term);
+            }));
+        });
+
+        window.addEventListener('DOMContentLoaded', loadUsers);
+    </script>
+</body>
+</html>

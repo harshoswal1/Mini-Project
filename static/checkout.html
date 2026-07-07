@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Clothify</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .step-active { background: black; color: white; }
+        .step-completed { background: #4CAF50; color: white; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <custom-navbar></custom-navbar>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Progress Steps -->
+        <div class="mb-8">
+            <div class="flex items-center justify-center gap-4">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 rounded-full step-completed flex items-center justify-center font-semibold">✓</div>
+                    <span class="ml-2 text-sm font-medium">Cart</span>
+                </div>
+                <div class="w-16 h-0.5 bg-gray-300"></div>
+                <div class="flex items-center">
+                    <div class="w-10 h-10 rounded-full step-active flex items-center justify-center font-semibold">2</div>
+                    <span class="ml-2 text-sm font-medium">Checkout</span>
+                </div>
+                <div class="w-16 h-0.5 bg-gray-300"></div>
+                <div class="flex items-center">
+                    <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-semibold">3</div>
+                    <span class="ml-2 text-sm font-medium">Complete</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Checkout Form -->
+            <div class="lg:col-span-2">
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h1 class="text-3xl font-bold mb-6" style="font-family: 'Playfair Display', serif;">Checkout</h1>
+
+                    <form id="checkout-form">
+                        <!-- Shipping Information -->
+                        <div class="mb-8">
+                            <h2 class="text-xl font-semibold mb-4">Shipping Information</h2>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">First Name *</label>
+                                    <input type="text" name="first_name" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Last Name *</label>
+                                    <input type="text" name="last_name" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                                </div>
+                            </div>
+
+                            <div class="mt-4">
+                                <label class="block text-sm font-medium mb-2">Email Address *</label>
+                                <input type="email" name="email" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                            </div>
+
+                            <div class="mt-4">
+                                <label class="block text-sm font-medium mb-2">Phone Number *</label>
+                                <input type="tel" name="phone" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                            </div>
+
+                            <div class="mt-4">
+                                <label class="block text-sm font-medium mb-2">Street Address *</label>
+                                <input type="text" name="address" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">City *</label>
+                                    <input type="text" name="city" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">State *</label>
+                                    <input type="text" name="state" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">ZIP Code *</label>
+                                    <input type="text" name="zip" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="mb-8">
+                            <h2 class="text-xl font-semibold mb-4">Payment Method</h2>
+                            
+                            <div class="space-y-3">
+                                <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
+                                    <input type="radio" name="payment_method" value="cod" checked class="mr-3">
+                                    <i data-feather="truck" class="mr-2"></i>
+                                    <span>Cash on Delivery</span>
+                                </label>
+                                <p class="text-sm text-gray-500">Online payments are not connected yet, so checkout only accepts cash on delivery.</p>
+                            </div>
+                        </div>
+
+                        <!-- Place Order Button -->
+                        <button type="submit" class="w-full bg-black text-white py-4 rounded-lg hover:bg-gray-800 transition font-semibold text-lg">
+                            Place Order
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="lg:col-span-1">
+                <div class="bg-white p-6 rounded-lg shadow-sm sticky top-20">
+                    <h2 class="text-xl font-semibold mb-4">Order Summary</h2>
+                    
+                    <div id="order-items" class="space-y-4 mb-6">
+                        <!-- Items loaded via JS -->
+                    </div>
+
+                    <div class="border-t pt-4 space-y-3">
+                        <div class="flex justify-between text-gray-600">
+                            <span>Subtotal</span>
+                            <span id="subtotal">$0.00</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>Shipping</span>
+                            <span class="text-green-600">Free</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>Tax (10%)</span>
+                            <span id="tax">$0.00</span>
+                        </div>
+                        <div class="border-t pt-3 flex justify-between font-bold text-xl">
+                            <span>Total</span>
+                            <span id="total">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="components/navbar.js"></script>
+    <script>
+        feather.replace();
+
+        let cartData = [];
+
+        // Load cart summary
+        async function loadCartSummary() {
+            try {
+                const response = await fetch('/api/cart');
+                
+                if (!response.ok) {
+                    alert('Please add items to cart first');
+                    window.location.href = '/cart.html';
+                    return;
+                }
+
+                cartData = await response.json();
+
+                if (!cartData.length) {
+                    alert('Your cart is empty');
+                    window.location.href = '/cart.html';
+                    return;
+                }
+
+                const container = document.getElementById('order-items');
+                container.innerHTML = '';
+                
+                let subtotal = 0;
+
+                cartData.forEach(item => {
+                    const itemTotal = parseFloat(item.product.price) * item.quantity;
+                    subtotal += itemTotal;
+
+                    const imageUrl = item.product.image ? `/uploads/${item.product.image}` : 'https://via.placeholder.com/64?text=No+Image';
+                    const orderItem = document.createElement('div');
+                    orderItem.className = 'flex gap-3';
+                    orderItem.innerHTML = `
+                        <img src="${imageUrl}" 
+                             alt="${item.product.name}" 
+                             class="w-16 h-16 object-cover rounded"
+                             onerror="this.src='https://via.placeholder.com/64'">
+                        <div class="flex-1">
+                            <p class="font-medium text-sm">${item.product.name}</p>
+                            <p class="text-xs text-gray-600">Qty: ${item.quantity}</p>
+                            <p class="text-sm font-semibold">$${itemTotal.toFixed(2)}</p>
+                        </div>
+                    `;
+                    container.appendChild(orderItem);
+                });
+
+                const tax = subtotal * 0.1;
+                const total = subtotal + tax;
+
+                document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+                document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+                document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+
+            } catch (error) {
+                console.error('Error loading cart:', error);
+                alert('Error loading cart. Please try again.');
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const shippingData = {
+                first_name: formData.get('first_name'),
+                last_name: formData.get('last_name'),
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                address: formData.get('address'),
+                city: formData.get('city'),
+                state: formData.get('state'),
+                zip: formData.get('zip'),
+                payment_method: formData.get('payment_method')
+            };
+
+            try {
+                const response = await fetch('/api/order/place', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(shippingData)
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    window.location.href = `/order-confirmation.html?order_id=${data.order_id}`;
+                } else {
+                    alert(data.message || 'Failed to place order');
+                }
+            } catch (error) {
+                console.error('Error placing order:', error);
+                alert('Error placing order. Please try again.');
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', loadCartSummary);
+    </script>
+</body>
+</html>

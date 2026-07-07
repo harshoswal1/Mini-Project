@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products | Clothify</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="font-poppins bg-white text-gray-800">
+    <custom-navbar></custom-navbar>
+
+    <main class="py-8 px-4 md:px-8 max-w-7xl mx-auto">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl md:text-4xl font-playfair mb-2">Shop All Products</h1>
+            <p class="text-gray-600">Discover our curated collection of premium fashion</p>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-8">
+            <!-- Filters Sidebar -->
+            <aside class="md:w-1/4">
+                <div class="bg-gray-50 p-6 rounded-sm sticky top-4">
+                    <h2 class="font-medium text-lg mb-4">Filters</h2>
+
+                    <!-- Search -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium mb-2">Search</label>
+                        <input id="search-input" type="text" placeholder="Search products..." class="w-full px-4 py-2 border rounded-sm focus:outline-none focus:ring-1 focus:ring-black">
+                    </div>
+
+                    <!-- Categories -->
+                    <div class="mb-6">
+                        <h3 class="font-medium mb-3">Categories</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="radio" name="category" value="" checked class="mr-2">
+                                <span>All</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="category" value="Men" class="mr-2">
+                                <span>Men</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="category" value="Women" class="mr-2">
+                                <span>Women</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="category" value="Kids" class="mr-2">
+                                <span>Kids</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Price Range -->
+                    <div class="mb-6">
+                        <h3 class="font-medium mb-3">Price Range</h3>
+                        <div class="flex gap-2">
+                            <input id="min-price" type="number" placeholder="$0" class="w-full px-3 py-2 border rounded-sm">
+                            <span class="self-center">-</span>
+                            <input id="max-price" type="number" placeholder="$500" class="w-full px-3 py-2 border rounded-sm">
+                        </div>
+                    </div>
+
+                    <!-- Sort By -->
+                    <div>
+                        <h3 class="font-medium mb-3">Sort By</h3>
+                        <select id="sort-select" class="w-full px-4 py-2 border rounded-sm focus:outline-none focus:ring-1 focus:ring-black">
+                            <option value="">Latest</option>
+                            <option value="price_asc">Price: Low to High</option>
+                            <option value="price_desc">Price: High to Low</option>
+                            <option value="trending">Most Popular</option>
+                        </select>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Products Grid -->
+            <div class="md:w-3/4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="products-grid">
+                    <!-- Products will be loaded via JavaScript -->
+                </div>
+
+                <p id="products-status" class="mt-8 text-center text-sm text-gray-500"></p>
+            </div>
+        </div>
+    </main>
+
+    <custom-footer></custom-footer>
+
+    <script src="components/navbar.js"></script>
+    <script src="components/footer.js"></script>
+    <script>
+        const state = {
+            products: [],
+            discountOnly: false
+        };
+
+        function productImage(product) {
+            return product.image ? `/uploads/${product.image}` : `https://via.placeholder.com/400x500?text=${encodeURIComponent(product.name)}`;
+        }
+
+        function syncFiltersFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const category = urlParams.get('category') || '';
+            const sort = urlParams.get('sort') || '';
+            state.discountOnly = ['true', '1'].includes((urlParams.get('discount') || '').toLowerCase());
+            const categoryInput = document.querySelector(`input[name="category"][value="${category}"]`);
+            if (categoryInput) categoryInput.checked = true;
+            if (sort) document.getElementById('sort-select').value = sort;
+        }
+
+        function buildApiUrl() {
+            const params = new URLSearchParams();
+            const category = document.querySelector('input[name="category"]:checked')?.value;
+            const search = document.getElementById('search-input').value.trim();
+            const sort = document.getElementById('sort-select').value;
+            if (category) params.set('category', category);
+            if (search) params.set('search', search);
+            if (state.discountOnly) params.set('discount', 'true');
+            if (sort && sort !== 'trending') params.set('sort', sort);
+            if (sort === 'trending') params.set('trending', 'true');
+            return `/api/products${params.toString() ? `?${params}` : ''}`;
+        }
+
+        async function loadProducts() {
+            try {
+                document.getElementById('products-status').textContent = 'Loading products...';
+                const response = await fetch(buildApiUrl());
+                const products = await response.json();
+                state.products = products;
+                displayProducts();
+            } catch (error) {
+                console.error('Error loading products:', error);
+                document.getElementById('products-grid').innerHTML = `<p class="col-span-full text-center text-red-600 py-8">Unable to load products.</p>`;
+            }
+        }
+
+        function displayProducts() {
+            const min = parseFloat(document.getElementById('min-price').value) || 0;
+            const max = parseFloat(document.getElementById('max-price').value) || Infinity;
+            const products = state.products.filter(product => {
+                const price = parseFloat(product.price);
+                return price >= min && price <= max;
+            });
+
+            const container = document.getElementById('products-grid');
+            container.innerHTML = '';
+
+            const selectedCategory = document.querySelector('input[name="category"]:checked')?.value;
+            document.querySelector('h1').textContent = selectedCategory ? `${selectedCategory} Products` : 'Shop All Products';
+            document.getElementById('products-status').textContent = products.length ? `Showing ${products.length} product${products.length === 1 ? '' : 's'}` : '';
+
+            if (!products.length) {
+                container.innerHTML = `<p class="col-span-full text-center text-gray-500 py-8">No products found. Try adjusting your filters.</p>`;
+                return;
+            }
+
+            products.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'border rounded-lg p-4 shadow-sm hover:shadow-md transition duration-300 bg-white cursor-pointer';
+                card.onclick = () => window.location.href = `/product-detail.html?id=${p.id}`;
+                card.innerHTML = `
+                    <img src="${productImage(p)}" alt="${p.name}" class="w-full h-64 object-cover rounded-md mb-4" onerror="this.src='https://via.placeholder.com/400x500?text=${encodeURIComponent(p.name)}'">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-semibold">${p.name}</h3>
+                            <p class="text-gray-600 mb-2">${p.category}</p>
+                        </div>
+                        ${p.discount_percent > 0 ? `<span class="text-xs bg-red-100 text-red-700 px-2 py-1 rounded">${p.discount_percent}% OFF</span>` : ''}
+                    </div>
+                    <p class="font-bold text-gray-900 mb-1">$${parseFloat(p.price).toFixed(2)}</p>
+                    <p class="text-sm text-gray-500 mb-4">${p.stock > 0 ? `${p.stock} in stock` : 'Out of stock'}</p>
+                    <button ${p.stock <= 0 ? 'disabled' : ''} onclick="event.stopPropagation(); addToCart(${p.id})" class="w-full bg-black text-white py-2 px-4 rounded hover:bg-gray-800 transition disabled:bg-gray-300 disabled:cursor-not-allowed">
+                        ${p.stock > 0 ? 'Add to Cart' : 'Out of Stock'}
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Add to cart function
+        async function addToCart(productId) {
+            try {
+                const response = await fetch('/api/cart/add', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ product_id: productId, quantity: 1 })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Added to cart!');
+                    // Update cart count
+                    if (window.updateNavbarCartCount) {
+                        window.updateNavbarCartCount();
+                    }
+                } else {
+                    if (response.status === 401) {
+                        alert('Please log in to add items to cart');
+                        window.location.href = '/login.html';
+                    } else {
+                        alert(data.message || 'Failed to add to cart');
+                    }
+                }
+            } catch (error) {
+                console.error('Error adding to cart:', error);
+                alert('Please log in first');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            syncFiltersFromUrl();
+            document.getElementById('search-input').addEventListener('input', loadProducts);
+            document.getElementById('sort-select').addEventListener('change', loadProducts);
+            document.querySelectorAll('input[name="category"]').forEach(input => input.addEventListener('change', loadProducts));
+            document.getElementById('min-price').addEventListener('input', displayProducts);
+            document.getElementById('max-price').addEventListener('input', displayProducts);
+            loadProducts();
+        });
+    </script>
+</body>
+</html>

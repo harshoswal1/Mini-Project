@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products Management | Clothify</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body class="font-poppins bg-gray-100">
+    <admin-navbar></admin-navbar>
+
+    <main class="min-h-screen py-8 px-4 md:px-8 max-w-7xl mx-auto">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-3xl font-playfair">Products Management</h1>
+                <button onclick="openAddProductModal()" class="bg-black text-white px-4 py-2 rounded-sm flex items-center gap-2 hover:bg-gray-800 transition">
+                    <i data-feather="plus"></i> Add Product
+                </button>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="mb-6 flex gap-4">
+                <input 
+                    type="text" 
+                    id="search-products" 
+                    placeholder="Search products..." 
+                    class="w-full md:w-2/3 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+                >
+                <select 
+                    id="filter-category" 
+                    class="w-full md:w-1/3 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+                >
+                    <option value="">All Categories</option>
+                    <option value="Men">Men</option>
+                    <option value="Women">Women</option>
+                    <option value="Kids">Kids</option>
+                </select>
+            </div>
+
+
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full bg-white">
+                    <thead>
+                        <tr class="border-b">
+                            <th class="py-3 px-4 text-left">ID</th>
+                            <th class="py-3 px-4 text-left">Product</th>
+                            <th class="py-3 px-4 text-left">Category</th>
+                            <th class="py-3 px-4 text-left">Price</th>
+                            <th class="py-3 px-4 text-left">Stock</th>
+                            <th class="py-3 px-4 text-left">Status</th>
+                            <th class="py-3 px-4 text-left">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-table-body">
+                        <!-- Loaded via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loading" class="text-center py-12">
+                <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-black"></div>
+                <p class="mt-4 text-gray-600">Loading products...</p>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="text-center py-12 hidden">
+                <p class="text-gray-600">No products found</p>
+            </div>
+
+            <div id="pagination" class="mt-6 flex justify-between items-center hidden">
+                <div class="text-sm text-gray-600" id="pagination-info">
+                    Showing products
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="product-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto">
+        <div class="bg-white rounded-lg p-8 max-w-2xl w-full mx-4 my-8">
+            <h3 class="text-2xl font-bold mb-6" id="modal-title">Add New Product</h3>
+            
+            <form id="product-form" enctype="multipart/form-data">
+                <input type="hidden" id="product-id">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Product Name *</label>
+                        <input type="text" id="product-name" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Category *</label>
+                        <select id="product-category" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                            <option value="">Select Category</option>
+                            <option value="Men">Men</option>
+                            <option value="Women">Women</option>
+                            <option value="Kids">Kids</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Price ($) *</label>
+                        <input type="number" id="product-price" step="0.01" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Stock *</label>
+                        <input type="number" id="product-stock" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Description</label>
+                    <textarea id="product-description" rows="3" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Discount (%)</label>
+                        <input type="number" id="product-discount" min="0" max="100" value="0" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Product Image</label>
+                        <input type="file" id="product-image" accept="image/*" class="w-full px-4 py-2 border rounded-lg">
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" id="product-trending" class="w-4 h-4">
+                        <span class="text-sm font-medium">Mark as Trending</span>
+                    </label>
+                </div>
+
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeModal()" class="flex-1 px-4 py-2 border rounded-lg hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800">
+                        Save Product
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <custom-footer></custom-footer>
+    <script src="components/admin-navbar.js"></script>
+    <script src="components/footer.js"></script>
+    <script>
+        feather.replace();
+
+        let allProducts = [];
+
+        async function loadProducts() {
+            try {
+                document.getElementById('loading').classList.remove('hidden');
+                
+                const response = await fetch('/api/products');
+                allProducts = await response.json();
+                
+                document.getElementById('loading').classList.add('hidden');
+                displayProducts(allProducts);
+                
+            } catch (error) {
+                console.error('Error loading products:', error);
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('empty-state').classList.remove('hidden');
+            }
+        }
+
+        function displayProducts(products) {
+            const tbody = document.getElementById('products-table-body');
+            tbody.innerHTML = '';
+
+            if (!products.length) {
+                document.getElementById('empty-state').classList.remove('hidden');
+                document.getElementById('pagination').classList.add('hidden');
+                return;
+            }
+
+            document.getElementById('empty-state').classList.add('hidden');
+            document.getElementById('pagination').classList.remove('hidden');
+
+            products.forEach(p => {
+                const statusClass = p.stock > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                const statusText = p.stock > 0 ? 'Active' : 'Out of Stock';
+                const imageUrl = p.image ? `/uploads/${p.image}` : 'https://via.placeholder.com/48?text=No+Image';
+
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4">#${p.id}</td>
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-3">
+                            <img src="${imageUrl}" alt="${p.name}" class="w-12 h-12 object-cover rounded-sm" onerror="this.src='https://via.placeholder.com/48'">
+                            <span>${p.name}</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4">${p.category}</td>
+                    <td class="py-3 px-4">$${parseFloat(p.price).toFixed(2)}</td>
+                    <td class="py-3 px-4">${p.stock}</td>
+                    <td class="py-3 px-4">
+                        <span class="${statusClass} px-2 py-1 rounded-full text-xs">${statusText}</span>
+                    </td>
+                    <td class="py-3 px-4 flex gap-2">
+                        <button onclick="editProduct(${p.id})" class="text-blue-500 hover:text-blue-700" title="Edit">
+                            <i data-feather="edit" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteProduct(${p.id}, '${p.name}')" class="text-red-500 hover:text-red-700" title="Delete">
+                            <i data-feather="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            document.getElementById('pagination-info').textContent = `Showing ${products.length} products`;
+            feather.replace();
+        }
+
+        // Search functionality
+        document.getElementById('search-products').addEventListener('input', (e) => {
+            filterProducts();
+        });
+
+        document.getElementById('filter-category').addEventListener('change', () => {
+            filterProducts();
+        });
+
+        function filterProducts() {
+            const searchTerm = document.getElementById('search-products').value.toLowerCase();
+            const category = document.getElementById('filter-category').value;
+
+            let filtered = allProducts.filter(p => {
+                const matchesSearch = p.name.toLowerCase().includes(searchTerm);
+                const matchesCategory = !category || p.category === category;
+                return matchesSearch && matchesCategory;
+            });
+
+            displayProducts(filtered);
+        }
+
+        function openAddProductModal() {
+            document.getElementById('modal-title').textContent = 'Add New Product';
+            document.getElementById('product-form').reset();
+            document.getElementById('product-id').value = '';
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        async function editProduct(productId) {
+            try {
+                const response = await fetch(`/api/product/${productId}`);
+                const product = await response.json();
+
+                document.getElementById('modal-title').textContent = 'Edit Product';
+                document.getElementById('product-id').value = product.id;
+                document.getElementById('product-name').value = product.name;
+                document.getElementById('product-category').value = product.category;
+                document.getElementById('product-price').value = product.price;
+                document.getElementById('product-stock').value = product.stock;
+                document.getElementById('product-description').value = product.description || '';
+                document.getElementById('product-discount').value = product.discount_percent || 0;
+                document.getElementById('product-trending').checked = product.trending || false;
+
+                document.getElementById('product-modal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error loading product:', error);
+                alert('Failed to load product details');
+            }
+        }
+
+        async function deleteProduct(productId, productName) {
+            if (!confirm(`Are you sure you want to delete "${productName}"?`)) return;
+
+            try {
+                const response = await fetch(`/api/admin/products/${productId}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    alert('Product deleted successfully!');
+                    loadProducts();
+                } else {
+                    alert(data.message || 'Failed to delete product');
+                }
+            } catch (error) {
+                console.error('Error deleting product:', error);
+                alert('Failed to delete product');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+        }
+
+        document.getElementById('product-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const productId = document.getElementById('product-id').value;
+            const formData = new FormData();
+
+            formData.append('name', document.getElementById('product-name').value);
+            formData.append('category', document.getElementById('product-category').value);
+            formData.append('price', document.getElementById('product-price').value);
+            formData.append('stock', document.getElementById('product-stock').value);
+            formData.append('description', document.getElementById('product-description').value);
+            formData.append('discount_percent', document.getElementById('product-discount').value);
+            formData.append('trending', document.getElementById('product-trending').checked);
+
+            const imageFile = document.getElementById('product-image').files[0];
+            if (imageFile) {
+                formData.append('image', imageFile);
+            }
+
+            try {
+                let response;
+                if (productId) {
+                    // Update existing product
+                    response = await fetch(`/api/admin/products/${productId}`, {
+                        method: 'PUT',
+                        body: formData
+                    });
+                } else {
+                    // Add new product
+                    response = await fetch('/api/admin/products', {
+                        method: 'POST',
+                        body: formData
+                    });
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    alert(productId ? 'Product updated successfully!' : 'Product added successfully!');
+                    closeModal();
+                    loadProducts();
+                } else {
+                    alert(data.message || 'Failed to save product');
+                }
+            } catch (error) {
+                console.error('Error saving product:', error);
+                alert('Failed to save product');
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', loadProducts);
+    </script>
+</body>
+</html>

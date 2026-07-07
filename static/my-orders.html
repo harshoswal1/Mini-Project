@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - Clothify</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .order-card { transition: all 0.3s ease; }
+        .order-card:hover { box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+        .status-badge {
+            padding: 0.375rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-processing { background: #dbeafe; color: #1e40af; }
+        .status-shipped { background: #ddd6fe; color: #5b21b6; }
+        .status-delivered { background: #d1fae5; color: #065f46; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <custom-navbar></custom-navbar>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold mb-2" style="font-family: 'Playfair Display', serif;">My Orders</h1>
+            <p class="text-gray-600">View and track your order history</p>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="text-center py-12">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-black"></div>
+            <p class="mt-4 text-gray-600">Loading your orders...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden text-center py-16 bg-white rounded-lg shadow-sm">
+            <i data-feather="shopping-bag" class="mx-auto mb-4" style="width: 80px; height: 80px; stroke: #d1d5db;"></i>
+            <h2 class="text-2xl font-semibold mb-3">No Orders Yet</h2>
+            <p class="text-gray-600 mb-6">Start shopping to see your orders here!</p>
+            <a href="/products.html" class="inline-block bg-black text-white px-8 py-3 rounded-lg hover:bg-gray-800 transition">
+                Shop Now
+            </a>
+        </div>
+
+        <!-- Orders List -->
+        <div id="orders-container" class="space-y-6 hidden">
+            <!-- Orders loaded via JavaScript -->
+        </div>
+    </main>
+
+    <script src="components/navbar.js"></script>
+    <script>
+        feather.replace();
+
+        async function loadOrders() {
+            try {
+                const response = await fetch('/api/orders');
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        alert('Please login to view your orders');
+                        window.location.href = '/login.html';
+                        return;
+                    }
+                    throw new Error('Failed to load orders');
+                }
+
+                const orders = await response.json();
+                
+                document.getElementById('loading').classList.add('hidden');
+
+                if (!orders.length) {
+                    document.getElementById('empty-state').classList.remove('hidden');
+                    feather.replace();
+                    return;
+                }
+
+                const container = document.getElementById('orders-container');
+                container.classList.remove('hidden');
+                container.innerHTML = '';
+
+                orders.forEach(order => {
+                    const orderDate = new Date(order.created_at).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+
+                    const statusClass = `status-${order.status}`;
+                    
+                    const orderCard = document.createElement('div');
+                    orderCard.className = 'order-card bg-white rounded-lg shadow-sm p-6';
+                    orderCard.innerHTML = `
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
+                            <div class="mb-4 md:mb-0">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <h3 class="text-xl font-bold">Order #${order.id}</h3>
+                                    <span class="status-badge ${statusClass}">${order.status}</span>
+                                </div>
+                                <p class="text-gray-600 text-sm">
+                                    <i data-feather="calendar" style="width: 14px; height: 14px; display: inline; margin-right: 4px;"></i>
+                                    Placed on ${orderDate}
+                                </p>
+                            </div>
+                            <div class="text-left md:text-right">
+                                <p class="text-2xl font-bold mb-1">$${parseFloat(order.total_price).toFixed(2)}</p>
+                                <p class="text-sm text-gray-600">${order.items.length} item${order.items.length > 1 ? 's' : ''}</p>
+                            </div>
+                        </div>
+
+                        <div class="border-t pt-4">
+                            <h4 class="font-semibold mb-3">Order Items:</h4>
+                            <div class="space-y-3">
+                                ${order.items.map(item => `
+                                    <div class="flex items-center justify-between py-2">
+                                        <div class="flex-1">
+                                            <p class="font-medium">${item.name || 'Product'}</p>
+                                            <p class="text-sm text-gray-600">Quantity: ${item.quantity} × $${parseFloat(item.price).toFixed(2)}</p>
+                                        </div>
+                                        <p class="font-semibold">$${(parseFloat(item.price) * item.quantity).toFixed(2)}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-t flex flex-col sm:flex-row gap-3">
+                            <button onclick="viewOrderDetails(${order.id})" class="flex-1 border border-black text-black px-4 py-2 rounded-lg hover:bg-gray-50 transition font-medium">
+                                View Details
+                            </button>
+                            ${order.status === 'delivered' ? `
+                                <button class="flex-1 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition font-medium">
+                                    Order Again
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                    container.appendChild(orderCard);
+                });
+
+                feather.replace();
+
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('empty-state').classList.remove('hidden');
+                document.getElementById('empty-state').innerHTML = `
+                    <p class="text-red-600">Error loading orders. Please try again later.</p>
+                `;
+            }
+        }
+
+        function viewOrderDetails(orderId) {
+            alert(`Order details for Order #${orderId} will be shown here.\n\n(Feature coming in Phase 2b)`);
+        }
+
+        window.addEventListener('DOMContentLoaded', loadOrders);
+    </script>
+</body>
+</html>

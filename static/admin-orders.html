@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Orders - Admin | Clothify</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .status-badge {
+            padding: 0.375rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-processing { background: #dbeafe; color: #1e40af; }
+        .status-shipped { background: #ddd6fe; color: #5b21b6; }
+        .status-delivered { background: #d1fae5; color: #065f46; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+        .order-row { transition: all 0.2s; }
+        .order-row:hover { background: #f9fafb; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <admin-navbar></admin-navbar>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-4xl font-bold mb-2" style="font-family: 'Playfair Display', serif;">Manage Orders</h1>
+                <p class="text-gray-600">View and update customer orders</p>
+            </div>
+            <a href="/admin.html" class="flex items-center gap-2 text-gray-600 hover:text-black">
+                <i data-feather="arrow-left"></i>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-lg shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm mb-1">Total Orders</p>
+                        <p id="stat-total" class="text-3xl font-bold">0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i data-feather="shopping-bag" style="color: #3b82f6;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm mb-1">Pending</p>
+                        <p id="stat-pending" class="text-3xl font-bold text-yellow-600">0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                        <i data-feather="clock" style="color: #ca8a04;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm mb-1">Processing</p>
+                        <p id="stat-processing" class="text-3xl font-bold text-blue-600">0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i data-feather="loader" style="color: #2563eb;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm mb-1">Delivered</p>
+                        <p id="stat-delivered" class="text-3xl font-bold text-green-600">0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                        <i data-feather="check-circle" style="color: #16a34a;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-white p-4 rounded-lg shadow-sm mb-6">
+            <div class="flex flex-wrap gap-4">
+                <select id="filter-status" class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                    <option value="">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="processing">Processing</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+
+                <input type="text" id="search-order" placeholder="Search by Order ID..." class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black flex-1">
+
+                <button onclick="loadOrders()" class="px-6 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition">
+                    <i data-feather="refresh-cw" style="width: 16px; height: 16px; display: inline;"></i>
+                    Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50 border-b">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Order ID</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Customer</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Date</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Items</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Total</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Status</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-table-body">
+                        <!-- Orders loaded via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="text-center py-12 hidden">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-black"></div>
+            <p class="mt-4 text-gray-600">Loading orders...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="text-center py-12 hidden">
+            <i data-feather="inbox" class="mx-auto mb-4" style="width: 64px; height: 64px; stroke: #d1d5db;"></i>
+            <p class="text-gray-600">No orders found</p>
+        </div>
+    </main>
+
+    <!-- Status Update Modal -->
+    <div id="status-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+            <h3 class="text-2xl font-bold mb-4">Update Order Status</h3>
+            <p class="text-gray-600 mb-6">Order #<span id="modal-order-id"></span></p>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-medium mb-2">New Status</label>
+                <select id="modal-status" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                    <option value="pending">Pending</option>
+                    <option value="processing">Processing</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="closeModal()" class="flex-1 px-4 py-2 border rounded-lg hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button onclick="updateOrderStatus()" class="flex-1 px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800">
+                    Update
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="components/admin-navbar.js"></script>
+
+    <script>
+        feather.replace();
+
+        let allOrders = [];
+        let currentOrderId = null;
+
+        async function loadOrders() {
+            try {
+                document.getElementById('loading').classList.remove('hidden');
+                
+                const response = await fetch('/api/admin/orders');
+                
+                if (!response.ok) {
+                    throw new Error('Failed to load orders');
+                }
+
+                allOrders = await response.json();
+                
+                document.getElementById('loading').classList.add('hidden');
+                
+                // Update stats
+                updateStats();
+                
+                // Display orders
+                displayOrders(allOrders);
+                
+                feather.replace();
+
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('loading').classList.add('hidden');
+                alert('Failed to load orders. Please check your admin permissions.');
+            }
+        }
+
+        function updateStats() {
+            const stats = {
+                total: allOrders.length,
+                pending: allOrders.filter(o => o.status === 'pending').length,
+                processing: allOrders.filter(o => o.status === 'processing').length,
+                delivered: allOrders.filter(o => o.status === 'delivered').length
+            };
+
+            document.getElementById('stat-total').textContent = stats.total;
+            document.getElementById('stat-pending').textContent = stats.pending;
+            document.getElementById('stat-processing').textContent = stats.processing;
+            document.getElementById('stat-delivered').textContent = stats.delivered;
+        }
+
+        function displayOrders(orders) {
+            const tbody = document.getElementById('orders-table-body');
+            tbody.innerHTML = '';
+
+            if (!orders.length) {
+                document.getElementById('empty-state').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('empty-state').classList.add('hidden');
+
+            orders.forEach(order => {
+                const orderDate = new Date(order.created_at).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+
+                const statusClass = `status-${order.status}`;
+
+                const row = document.createElement('tr');
+                row.className = 'order-row border-b';
+                row.innerHTML = `
+                    <td class="px-6 py-4">
+                        <span class="font-bold">#${order.id}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <p class="font-medium">${order.user_name || 'Unknown User'}</p>
+                        <p class="text-xs text-gray-500">${order.user_email || ''}</p>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-600">
+                        ${orderDate}
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="text-sm">${order.items.length} item${order.items.length > 1 ? 's' : ''}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="font-bold">$${parseFloat(order.total_price).toFixed(2)}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="status-badge ${statusClass}">${order.status}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <button onclick="openStatusModal(${order.id}, '${order.status}')" class="text-blue-600 hover:text-blue-800 font-medium text-sm">
+                            Update Status
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            feather.replace();
+        }
+
+        function openStatusModal(orderId, currentStatus) {
+            currentOrderId = orderId;
+            document.getElementById('modal-order-id').textContent = orderId;
+            document.getElementById('modal-status').value = currentStatus;
+            document.getElementById('status-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('status-modal').classList.add('hidden');
+            currentOrderId = null;
+        }
+
+        async function updateOrderStatus() {
+            const newStatus = document.getElementById('modal-status').value;
+
+            try {
+                const response = await fetch(`/api/admin/orders/${currentOrderId}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('✓ Order status updated successfully!');
+                    closeModal();
+                    loadOrders();
+                } else {
+                    alert(data.message || 'Failed to update order status');
+                }
+            } catch (error) {
+                console.error('Error updating order status:', error);
+                alert('Failed to update order status');
+            }
+        }
+
+        // Filter orders
+        document.getElementById('filter-status').addEventListener('change', (e) => {
+            const status = e.target.value;
+            const filtered = status ? allOrders.filter(o => o.status === status) : allOrders;
+            displayOrders(filtered);
+        });
+
+        // Search orders
+        document.getElementById('search-order').addEventListener('input', (e) => {
+            const search = e.target.value.toLowerCase();
+            const filtered = allOrders.filter(o => 
+                o.id.toString().includes(search) || 
+                o.user_id.toString().includes(search)
+            );
+            displayOrders(filtered);
+        });
+
+        window.addEventListener('DOMContentLoaded', loadOrders);
+    </script>
+</body>
+</html>

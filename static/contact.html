@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Clothify</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body class="font-poppins bg-white text-gray-800">
+    <custom-navbar></custom-navbar>
+    <main class="py-16 px-4 max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
+        <section>
+            <h1 class="text-4xl font-playfair mb-4">Contact Us</h1>
+            <p class="text-gray-600 mb-8">Need help with an order, return, product, or gift card? Send a message and the Clothify team will respond soon.</p>
+            <div class="space-y-4 text-gray-700">
+                <p><strong>Email:</strong> support@clothify.com</p>
+                <p><strong>Phone:</strong> +1 (555) 123-4567</p>
+                <p><strong>Address:</strong> 123 Fashion Avenue, New York, NY 10001</p>
+            </div>
+        </section>
+        <form id="contact-form" class="bg-gray-50 p-6 rounded-sm space-y-4">
+            <div><label class="block text-sm font-medium mb-1" for="name">Name</label><input id="name" name="name" type="text" required></div>
+            <div><label class="block text-sm font-medium mb-1" for="email">Email</label><input id="email" name="email" type="email" required></div>
+            <div><label class="block text-sm font-medium mb-1" for="message">Message</label><textarea id="message" name="message" rows="6" required></textarea></div>
+            <button type="submit" class="bg-black text-white px-6 py-3 rounded-sm">Send Message</button>
+        </form>
+    </main>
+    <custom-footer></custom-footer>
+    <script src="components/navbar.js"></script>
+    <script src="components/footer.js"></script>
+    <script src="script.js"></script>
+    <script>feather.replace();</script>
+</body>
+</html>
